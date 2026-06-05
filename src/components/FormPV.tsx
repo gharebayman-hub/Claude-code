@@ -1,8 +1,10 @@
 import { useState, useEffect } from 'react'
 import { Logement, FormPVData } from '../types'
 import { storage } from '../lib/storage'
+import { pdfGenerator } from '../lib/pdfGenerator'
 import PhotoCapture from './PhotoCapture'
 import SignaturePad from './SignaturePad'
+import PDFPreview from './PDFPreview'
 
 interface FormPVProps {
   logement: Logement
@@ -36,8 +38,9 @@ export default function FormPV({ logement, onBack }: FormPVProps) {
     return saved || defaultFormData(logement)
   })
 
-  const [activeTab, setActiveTab] = useState<'infos' | 'photos' | 'signatures'>('infos')
+  const [activeTab, setActiveTab] = useState<'infos' | 'photos' | 'signatures' | 'pdf'>('infos')
   const [saveStatus, setSaveStatus] = useState<'idle' | 'saving' | 'saved'>('idle')
+  const [pdfDataUrl, setPdfDataUrl] = useState<string | null>(null)
 
   // Auto-save à chaque changement
   useEffect(() => {
@@ -71,20 +74,23 @@ export default function FormPV({ logement, onBack }: FormPVProps) {
       alert('Veuillez remplir tous les champs obligatoires et fournir les signatures.')
       return
     }
-    // TODO: Générer PDF et afficher l'aperçu
-    console.log('Formulaire complet:', formData)
+    // Générer le PDF
+    const pdf = pdfGenerator.generatePV(formData)
+    setPdfDataUrl(pdf)
+    setActiveTab('pdf')
   }
 
   return (
     <div className="space-y-4">
       {/* Barre de navigation */}
       <div className="card p-0 overflow-hidden">
-        <div className="flex border-b border-gray-200">
-          {['infos', 'photos', 'signatures'].map((tab) => (
+        <div className="flex border-b border-gray-200 flex-wrap">
+          {['infos', 'photos', 'signatures', 'pdf'].map((tab) => (
             <button
               key={tab}
               onClick={() => setActiveTab(tab as any)}
-              className={`flex-1 py-3 font-medium transition-colors text-center ${
+              disabled={tab === 'pdf' && !isFormComplete()}
+              className={`flex-1 py-3 font-medium transition-colors text-center text-sm md:text-base disabled:opacity-50 disabled:cursor-not-allowed ${
                 activeTab === tab
                   ? 'bg-lafia-navy text-white'
                   : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
@@ -93,6 +99,7 @@ export default function FormPV({ logement, onBack }: FormPVProps) {
               {tab === 'infos' && '1. Informations'}
               {tab === 'photos' && '2. Photos'}
               {tab === 'signatures' && '3. Signatures'}
+              {tab === 'pdf' && '4. PDF'}
             </button>
           ))}
         </div>
@@ -300,6 +307,15 @@ export default function FormPV({ logement, onBack }: FormPVProps) {
             onSignatureLocataireChange={(sig) =>
               handleFieldChange('signature_locataire', sig)
             }
+          />
+        )}
+
+        {/* Onglet 4: PDF */}
+        {activeTab === 'pdf' && pdfDataUrl && (
+          <PDFPreview
+            formData={formData}
+            pdfDataUrl={pdfDataUrl}
+            onBack={() => setActiveTab('infos')}
           />
         )}
       </div>

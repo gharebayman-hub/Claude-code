@@ -1,9 +1,10 @@
 interface HeaderProps {
   currentPage: string
   onNavigate: (page: 'list' | 'form' | 'dashboard') => void
+  onSettingsOpen?: () => void
 }
 
-export default function Header({ currentPage, onNavigate }: HeaderProps) {
+export default function Header({ currentPage, onNavigate, onSettingsOpen }: HeaderProps) {
   return (
     <header className="header sticky top-0 z-50">
       <div className="container mx-auto px-4 py-4 max-w-4xl">
@@ -31,7 +32,7 @@ export default function Header({ currentPage, onNavigate }: HeaderProps) {
             </div>
           </div>
 
-          <nav className="flex gap-2">
+          <nav className="flex gap-2 items-center">
             <button
               onClick={() => onNavigate('list')}
               className={`px-4 py-2 rounded-lg font-medium transition-colors ${
@@ -52,6 +53,15 @@ export default function Header({ currentPage, onNavigate }: HeaderProps) {
             >
               Tableau de bord
             </button>
+            {onSettingsOpen && (
+              <button
+                onClick={onSettingsOpen}
+                className="px-3 py-2 rounded-lg font-medium transition-colors bg-lafia-blue hover:bg-lafia-orange text-white text-xl"
+                title="Paramètres"
+              >
+                ⚙️
+              </button>
+            )}
           </nav>
         </div>
       </div>
