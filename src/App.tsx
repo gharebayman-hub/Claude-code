@@ -7,6 +7,7 @@ import LogementList from './components/LogementList'
 import FormPV from './components/FormPV'
 import SettingsModal from './components/SettingsModal'
 import AdminDashboard from './components/AdminDashboard'
+import NetworkStatus from './components/NetworkStatus'
 
 type PageType = 'list' | 'form' | 'dashboard'
 
@@ -38,6 +39,8 @@ function App() {
         isOpen={settingsOpen}
         onClose={() => setSettingsOpen(false)}
       />
+
+      <NetworkStatus />
 
       <main className="flex-grow container mx-auto px-4 py-8 max-w-4xl">
         {currentPage === 'list' && (
