@@ -6,6 +6,7 @@ import Footer from './components/Footer'
 import LogementList from './components/LogementList'
 import FormPV from './components/FormPV'
 import SettingsModal from './components/SettingsModal'
+import AdminDashboard from './components/AdminDashboard'
 
 type PageType = 'list' | 'form' | 'dashboard'
 
@@ -54,10 +55,7 @@ function App() {
         )}
 
         {currentPage === 'dashboard' && (
-          <div className="card">
-            <h1 className="text-2xl font-bold text-lafia-navy mb-4">Tableau de bord</h1>
-            <p className="text-gray-600">En développement...</p>
-          </div>
+          <AdminDashboard />
         )}
       </main>
 
